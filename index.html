@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdulsalam Studio — Brand Designer & Visual Strategist</title>
+  <meta name="description" content="Portfolio of Abdulsalam Studio — Brand Designer & Visual Strategist (+3 years of expertise) specializing in Branding, Social Media Campaigns, and Logo Design." />
+  <link rel="icon" type="image/png" href="./assets/icon-a-black.png" />
+
+  <!-- Typography: Inter Tight (Swiss Display) + Alexandria (Modern Arabic RTL) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./src/styles.css" />
+</head>
+<body class="intro-active">
+  <!-- ═══════════════════════════════════════════════════════════════════
+       STAGE 0: FULLSCREEN BRAND VIDEO INTRO CURTAIN (Wink + Logo Reveal)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="intro" class="intro" aria-label="Abdulsalam Studio Intro">
+    <div class="intro-stage">
+      <video
+        id="introVideo"
+        class="intro-video"
+        src="./assets/intro-logo.mp4"
+        muted
+        playsinline
+        autoplay
+        preload="auto"
+      ></video>
+    </div>
+    <div class="intro-bar">
+      <div class="intro-brand">
+        <span class="intro-dot"></span>
+        <span>ABDULSALAM STUDIO — هَوِيَّتُكَ نَغْمَتُنَا</span>
+      </div>
+      <button id="skipIntro" class="intro-skip" type="button">
+        <span data-i18n="introSkip">Skip Intro</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <div class="intro-progress" aria-hidden="true">
+      <span id="introFill"></span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       FIXED DIFFERENCE-BLENDED GLOBAL HEADER (#hd)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <header id="hd" class="hd">
+    <a href="#top" class="mark" dir="ltr" aria-label="Abdulsalam Studio Home">
+      <img src="./assets/icon-a-black.png" alt="Abdulsalam monogram" class="mark-icon" />
+      <span class="mark-txt">
+        <span class="m1">A</span><span class="m2">S</span>
+      </span>
+    </a>
+
+    <div class="prog" aria-live="polite">
+      <span data-i18n="progressLabel">Progress</span>
+      (<span id="progVal">0</span>%)
+    </div>
+
+    <nav class="nav" aria-label="Primary navigation">
+      <a href="#works" class="nav-lk" data-i18n="navWork">Work</a>
+      <button type="button" id="openPortfolioNav" class="nav-lk nav-btn" data-i18n="navPortfolio">Portfolio</button>
+      <a href="#about" class="nav-lk" data-i18n="navAbout">CV / About</a>
+      <a href="#contact" class="nav-lk" data-i18n="navContact">Contact</a>
+      <button type="button" id="langBtn" class="lang-btn" aria-label="Switch language">ع</button>
+    </nav>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MAIN SCROLLABLE EXPERIENCE
+       ═══════════════════════════════════════════════════════════════════ -->
+  <main id="main">
+    <!-- SECTION 1 & 2: PINNED HORIZONTAL SCROLL TRACK (#hz)
+         Scrolls horizontally from Hero (#top) -> Portfolio Sectors (#works) -->
+    <div id="hz" class="hz">
+      <div class="hz-pin">
+        <div id="hzTrack" class="hz-track">
+
+          <!-- ─── PANEL A: HERO (#top) ─────────────────────────────────── -->
+          <section id="top" class="panel hero" aria-label="Introduction">
+            <!-- Signature Blue × Green Ambient Aura -->
+            <div class="hero-aura" aria-hidden="true">
+              <div class="aura-orb aura-blue"></div>
+              <div class="aura-orb aura-green"></div>
+            </div>
+
+            <!-- Top Meta Bar -->
+            <div class="h-top">
+              <div class="h-loc">
+                <div class="h-loc-lines">
+                  <span data-i18n="heroFrom">From Egypt,</span><br />
+                  <span data-i18n="heroStudio">Brand Design Studio</span>
+                </div>
+                <img
+                  src="./assets/slogan-ar-white.png"
+                  alt="هويتك نغمتنا"
+                  class="h-slogan-img"
+                />
+              </div>
+
+              <div class="h-srv">
+                <span class="lbl" data-i18n="lblServices">(Services)</span>
+                <ul id="heroServices" class="h-srv-list"></ul>
+              </div>
+            </div>
+
+            <!-- Waving Character Stage (Dedicated Right Editorial Column) -->
+            <div class="h-char-wrap" aria-label="Abdulsalam illustrated character waving hello">
+              <div class="char-badge" id="charHelloBadge">
+                <span class="char-badge-dot"></span>
+                <span data-i18n="charHello">Hello folks! 👋</span>
+              </div>
+
+              <!-- Hand-drawn white/green stars inspired by Abdulsalam's blue avatar -->
+              <svg class="char-star star-1" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M32 6V58M8 22L56 42M56 22L8 42" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+              </svg>
+              <svg class="char-star star-2" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M32 8V56M10 32H54M16 16L48 48M48 16L16 48" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              </svg>
+
+              <div id="heroChar" class="char-rig" role="button" tabindex="0" title="Click to say hi!">
+                <div class="char-glow" aria-hidden="true"></div>
+
+                <!-- Base Character Layer (Head, Torso, Resting Left Arm, Blue Pants & Shoes) -->
+                <img
+                  src="./assets/character-full.png"
+                  alt="Abdulsalam full body illustrated character"
+                  class="char-body-img char-layer-base"
+                />
+
+                <!-- Clipped Original Raised Right Arm Layer — Rigged to Wave Smoothly from the Shoulder! -->
+                <img
+                  src="./assets/character-full.png"
+                  alt=""
+                  aria-hidden="true"
+                  class="char-body-img char-layer-arm"
+                />
+
+                <!-- Subtle Animated Neon Green & Blue Wave Motion Arcs Beside His Real Raised Hand -->
+                <svg class="char-wave-arcs" viewBox="0 0 44 48" fill="none" aria-hidden="true">
+                  <path class="wave-arc arc-1" d="M10 8 C22 12 28 22 26 34" stroke="#1ef23a" stroke-width="3.2" stroke-linecap="round"/>
+                  <path class="wave-arc arc-2" d="M22 4 C34 10 40 22 36 38" stroke="#0a4bff" stroke-width="2.6" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Giant Masked Display H1 -->
+            <div class="h-main">
+              <h1 class="h-title">
+                <span class="ln"><span id="heroLine1">HI, ABDULSALAM</span></span>
+                <span class="ln">
+                  <span id="heroLine2">
+                    <sup class="h-sup" data-i18n="heroSup">(BRAND)</sup>
+                    <span class="h-arr" aria-hidden="true">→</span>
+                    <em class="h-em" data-i18n="heroRole">DESIGNER</em>
+                  </span>
+                </span>
+              </h1>
+            </div>
+
+            <!-- Bottom Strip -->
+            <div class="h-bot">
+              <div class="h-copy">
+                <img src="./assets/logo-en-white.png" alt="Abdulsalam Studio" class="h-bot-logo" />
+                <span class="h-year">©2026</span>
+                <button id="replayIntroBtn" class="replay-pill" type="button">
+                  <span aria-hidden="true">▶</span>
+                  <span data-i18n="replayIntro">Replay Intro</span>
+                </button>
+              </div>
+              <a href="#works" class="h-cue" id="heroScrollCue">
+                <span data-i18n="heroCue">Heading to Portfolio</span>
+                <span class="arr" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </section>
+
+          <!-- ─── PANEL B: PORTFOLIO SECTORS ACCORDION (#works) ────────── -->
+          <section id="works" class="panel acc-panel" aria-label="Portfolio Sectors">
+            <div class="acc-head">
+              <div class="acc-head-l">
+                <span class="lbl" data-i18n="lblSelected">(Portfolio sectors)</span>
+                <h2 class="acc-title" data-i18n="sectorsTitle">WHAT I CRAFT</h2>
+              </div>
+              <div class="acc-head-r">
+                <p class="acc-hint" data-i18n="sectorsHint">Hover a sector · click to explore</p>
+                <button type="button" id="openAllPortfolio" class="btn-pill">
+                  <span data-i18n="viewAllPortfolio">Open Full Portfolio</span>
+                  <span class="arr" aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3-Sector Aperture Expanding Accordion (Branding · Social Media · Logo Design) -->
+            <div id="acc" class="acc" role="list"></div>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         SECTION 3: NUMBERS / STATS (#stats)
+         ═════════════════════════════════════════════════════════════════ -->
+    <section id="stats" class="stats" aria-label="Key numbers">
+      <div class="sec-head">
+        <span class="lbl" data-i18n="lblNumbers">(In numbers)</span>
+      </div>
+      <div id="stGrid" class="st-grid"></div>
+    </section>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         SECTION 4: EDITORIAL PORTRAIT SPOTLIGHT (.portrait)
+         ═════════════════════════════════════════════════════════════════ -->
+    <section class="portrait" aria-label="Portrait spotlight">
+      <div class="pimg-wrap">
+        <img
+          id="portraitImg"
+          src="./assets/portrait-real.jpg"
+          alt="Abdulsalam — Brand Designer & Strategist"
+          class="pimg"
+        />
+        <div id="grain" class="noise" aria-hidden="true"></div>
+      </div>
+
+      <div class="p-txt">
+        <span class="lbl" data-i18n="lblAboutMe">(About me)</span>
+        <h2 class="p-name">
+          <span class="ln-p" data-i18n="portraitFirst">ABDUL</span>
+          <span class="ln-p p-name-accent" data-i18n="portraitLast">SALAM</span>
+        </h2>
+        <p class="p-role" data-i18n="portraitRole">
+          Brand Designer · Visual Strategist · Art Director
+        </p>
+        <p class="p-bio" data-i18n="portraitBio">
+          Your identity is our rhythm. I don’t just arrange pixels—I build unmistakable brand worlds, sharp logotypes, and high-converting social campaigns rooted in strategy first, craft second.
+        </p>
+        <ul id="portraitPills" class="p-pts"></ul>
+      </div>
+    </section>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         SECTION 5: CV / EXPERIENCE / PHILOSOPHY / SKILLS / TOOLS (#about)
+         ═════════════════════════════════════════════════════════════════ -->
+    <section id="about" class="about" aria-label="Curriculum Vitae and Experience">
+      <div class="cv-banner rv">
+        <div class="cv-top-meta">
+          <span class="lbl" data-i18n="lblCV">(Curriculum Vitae)</span>
+          <div class="cv-status">
+            <span class="status-dot"></span>
+            <span data-i18n="cvAvailable">Available for Brand & Agency Projects</span>
+          </div>
+        </div>
+
+        <h2 class="statement" data-i18n="manifesto">
+          YOUR IDENTITY IS OUR RHYTHM — DESIGNED TO STAND OUT & STAY REMEMBERED.
+        </h2>
+
+        <!-- Quick Brand Card Strip featuring Abdulsalam's real studio banner & avatar -->
+        <div class="cv-identity-strip">
+          <div class="cv-card-avatar">
+            <img src="./assets/avatar-blue.jpg" alt="Abdulsalam illustrated avatar" />
+          </div>
+          <div class="cv-card-meta">
+            <img src="./assets/logo-ar-white.png" alt="عبدالسلام ستوديو" class="cv-ar-logo" />
+            <p class="cv-card-tagline" data-i18n="cvTagline">
+              Brand Designer & Strategist · +3 Years of Expertise across Branding, Social Media & Logo Design
+            </p>
+          </div>
+          <div class="cv-card-banner">
+            <img src="./assets/hero-banner.jpg" alt="Hello folks — Brand Designer Strategist +3 yrs of expertise" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Philosophy Row -->
+      <div class="ab-grid">
+        <div class="ab-l"><span class="lbl" data-i18n="lblPhilosophy">(My Philosophy)</span></div>
+        <div class="ab-r rv" id="cvPhilosophy"></div>
+      </div>
+
+      <!-- CV Experience Timeline Table -->
+      <div class="ab-grid">
+        <div class="ab-l"><span class="lbl" data-i18n="lblExperience">(Experience)</span></div>
+        <div class="ab-r rv">
+          <ul id="cvExperience" class="exp-list"></ul>
+        </div>
+      </div>
+
+      <!-- Core Skills -->
+      <div class="ab-grid">
+        <div class="ab-l"><span class="lbl" data-i18n="lblSkills">(Core Skills)</span></div>
+        <div class="ab-r rv">
+          <ul id="cvSkills" class="chips"></ul>
+        </div>
+      </div>
+
+      <!-- Design Tools -->
+      <div class="ab-grid">
+        <div class="ab-l"><span class="lbl" data-i18n="lblTools">(Design Tools)</span></div>
+        <div class="ab-r rv">
+          <ul id="cvTools" class="chips"></ul>
+        </div>
+      </div>
+
+      <!-- Education & Focus -->
+      <div class="ab-grid">
+        <div class="ab-l"><span class="lbl" data-i18n="lblEducation">(Education & Certifications)</span></div>
+        <div class="ab-r rv" id="cvEducation"></div>
+      </div>
+
+      <!-- Infinite Brands / Clients Marquee -->
+      <div class="brands">
+        <span class="lbl" data-i18n="lblBrands">(Studios & sectors I’ve crafted for)</span>
+        <div class="mq" aria-label="Brand marquee">
+          <div id="mqRow" class="mq-row"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═════════════════════════════════════════════════════════════════
+         SECTION 6: CONTACT, MAGNIFYING DOCK & DEVELOPER FOOTER (#contact)
+         ═════════════════════════════════════════════════════════════════ -->
+    <footer id="contact" class="contact" aria-label="Contact and Footer">
+      <!-- Electric Blue + Neon Green Ambient Glow -->
+      <div class="c-glow" aria-hidden="true"></div>
+
+      <div class="c-inner">
+        <span class="lbl" data-i18n="lblContact">(Start a project)</span>
+
+        <h2 class="c-title rv">
+          <span data-i18n="ctaLine1">GOT A BRAND</span><br />
+          <span data-i18n="ctaLine2">READY TO</span>
+          <em data-i18n="ctaAccent">STAND OUT?</em>
+        </h2>
+
+        <p class="c-sub rv" data-i18n="ctaSub">
+          Brand identities, logos, and social media campaigns. Tell me what you’re building and who it’s for — I’ll craft the rhythm your brand deserves.
+        </p>
+
+        <!-- One-Click Copy Email Row -->
+        <div class="c-mail-row rv">
+          <a id="cMailLink" href="mailto:hello@abdulsalam.studio" class="c-mail">hello@abdulsalam.studio</a>
+          <button type="button" id="copyMailBtn" class="c-copy" aria-label="Copy email">
+            <svg class="ic-copy" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <svg class="ic-ok" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- macOS-Style Glassmorphic Magnifying Dock -->
+        <div id="dock" class="dock" aria-label="Social and quick links"></div>
+      </div>
+
+      <!-- Minimal Swiss Footer Bar + Live Cairo Clock -->
+      <div class="c-bot">
+        <div class="c-bot-l">
+          <span>© 2026 Abdulsalam Studio</span>
+          <span class="sep">·</span>
+          <span class="c-bot-ar">عبدالسلام ستوديو</span>
+        </div>
+        <div class="c-bot-r">
+          <span class="dim" data-i18n="cityCairo">Cairo</span>
+          <span id="clock" class="clock">--:-- --</span>
+        </div>
+      </div>
+
+      <!-- Developer Credit Bar: Yousef El-Oqili -->
+      <div class="c-dev">
+        <div class="c-dev-l">
+          <span class="c-dev-tag" data-i18n="devTag">Crafted & Developed by</span>
+          <strong class="c-dev-name">Yousef El-Oqili <span class="c-dev-ar">· يوسف العقيلي</span></strong>
+          <span class="c-dev-pitch" data-i18n="devPitch">Want a standout portfolio like this? Reach out directly.</span>
+        </div>
+        <div class="c-dev-r">
+          <a href="tel:+201114357460" class="dev-pill dev-tel">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>01114357460</span>
+          </a>
+          <a href="https://wa.me/201114357460" target="_blank" rel="noopener" class="dev-pill dev-wa">
+            <span>WhatsApp</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button type="button" id="copyDevPhone" class="dev-pill dev-copy" aria-label="Copy developer phone number">
+            <span data-i18n="copyBtn">Copy</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       FLOATING WHATSAPP FAB (.wa) — Auto-hides at Contact & Overlays
+       ═══════════════════════════════════════════════════════════════════ -->
+  <a
+    id="waFab"
+    class="wa"
+    href="https://wa.me/201114357460"
+    target="_blank"
+    rel="noopener"
+    aria-label="Chat on WhatsApp"
+  >
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.82 14.01c-.25.7-1.44 1.34-2 1.42-.51.08-1.15.11-1.86-.11-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.28-5.06-4.48-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.47.27-.3.59-.37.79-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.06.92 2.21.07.15.12.33.02.53-.1.2-.15.32-.3.5-.15.17-.31.38-.45.51-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.01 2.1 1.33 2.4 1.48.3.15.47.13.65-.08.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.12.07.72-.18 1.42z"/>
+    </svg>
+  </a>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       HASH-ROUTED FULLSCREEN PORTFOLIO & CASE STUDY OVERLAY (#proj)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="proj" class="proj" role="dialog" aria-modal="true" aria-hidden="true" data-lenis-prevent>
+    <div id="projContent" class="proj-inner"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       FULLSCREEN IMAGE LIGHTBOX (#lb)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="lb" class="lb" role="dialog" aria-modal="true" aria-hidden="true" data-lenis-prevent>
+    <button type="button" id="lbClose" class="lb-close" aria-label="Close lightbox">✕</button>
+    <button type="button" id="lbPrev" class="lb-nav lb-prev" aria-label="Previous image">←</button>
+    <figure class="lb-fig">
+      <img id="lbImg" src="" alt="" />
+      <figcaption id="lbCap" class="lb-cap"></figcaption>
+    </figure>
+    <button type="button" id="lbNext" class="lb-nav lb-next" aria-label="Next image">→</button>
+    <div id="lbCount" class="lb-count">01 / 01</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       DIAMOND SHATTER & REASSEMBLE LANGUAGE TRANSITION OVERLAY
+       ═══════════════════════════════════════════════════════════════════ -->
+  <canvas id="langFx" class="lang-fx" aria-hidden="true"></canvas>
+  <div id="langFxBadge" class="lang-fx-badge" aria-hidden="true">
+    <span class="lfb-diamond"></span>
+    <span id="langFxLabel" class="lfb-label">عربي</span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       STATUS TOAST (#toast)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
