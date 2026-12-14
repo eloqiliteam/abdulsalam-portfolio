@@ -493,14 +493,45 @@ function initScrollReveals() {
 // ============================================================================
 // 6. FULLSCREEN PORTFOLIO PAGE & CASE STUDY OVERLAY (HASH-ROUTED SPA)
 // ============================================================================
-function openPortfolioOverlay(sector = 'all', pushHash = true) {
+let overlaySwapTimer = null;
+
+function swapOverlayContent(renderFn, resetScroll = true) {
+  const projEl = $('#proj');
+  const inner = $('#projContent');
+  clearTimeout(overlaySwapTimer);
+
+  // If overlay is already open, run a sleek smooth fade-slide transition between views
+  if (projEl.classList.contains('open') && inner.innerHTML.trim() !== '') {
+    inner.classList.add('switching');
+    overlaySwapTimer = setTimeout(() => {
+      renderFn();
+      if (resetScroll) projEl.scrollTop = 0;
+      requestAnimationFrame(() => inner.classList.remove('switching'));
+    }, 200);
+  } else {
+    renderFn();
+    if (resetScroll) projEl.scrollTop = 0;
+    showOverlay(resetScroll);
+  }
+}
+
+function openPortfolioOverlay(sector = 'all', pushHash = true, preserveScroll = false) {
+  const wasPortfolioOpen =
+    activeOverlay?.type === 'portfolio' && $('#proj').classList.contains('open');
+
   activeOverlay = { type: 'portfolio', sector };
   if (pushHash) {
     const hash = sector === 'all' ? '#portfolio' : `#c-${sector}`;
     history.pushState(null, '', hash);
   }
-  showOverlay();
-  renderActiveOverlay();
+
+  // Switching sector tabs inside an already-open Portfolio -> filter smoothly IN PLACE without jumping to top!
+  if (wasPortfolioOpen && preserveScroll) {
+    updatePortfolioSectorInPlace(sector);
+    return;
+  }
+
+  swapOverlayContent(() => renderPortfolioView(sector), !preserveScroll);
 }
 
 function openProjectOverlay(projectId, pushHash = true) {
@@ -508,15 +539,14 @@ function openProjectOverlay(projectId, pushHash = true) {
   if (!exists) return;
   activeOverlay = { type: 'project', id: projectId };
   if (pushHash) history.pushState(null, '', `#p-${projectId}`);
-  showOverlay();
-  renderActiveOverlay();
+  swapOverlayContent(() => renderCaseStudyView(projectId), true);
 }
 
-function showOverlay() {
+function showOverlay(resetScroll = true) {
   const projEl = $('#proj');
+  if (resetScroll) projEl.scrollTop = 0;
   projEl.classList.add('open');
   projEl.setAttribute('aria-hidden', 'false');
-  projEl.scrollTop = 0;
   document.body.classList.add('modal-open');
   if (lenis) lenis.stop();
   const waFab = $('#waFab');
@@ -525,13 +555,18 @@ function showOverlay() {
 
 function closeOverlay(pushHash = true) {
   if (!activeOverlay) return;
+  clearTimeout(overlaySwapTimer);
   activeOverlay = null;
   const projEl = $('#proj');
   projEl.classList.remove('open');
   projEl.setAttribute('aria-hidden', 'true');
   document.body.classList.remove('modal-open');
   if (lenis && !document.body.classList.contains('intro-active')) lenis.start();
-  if (pushHash && location.hash.startsWith('#c-') || location.hash.startsWith('#p-') || location.hash === '#portfolio') {
+  if (syncScrollPosition) syncScrollPosition();
+  if (
+    pushHash &&
+    (location.hash.startsWith('#c-') || location.hash.startsWith('#p-') || location.hash === '#portfolio')
+  ) {
     history.pushState(null, '', '#works');
   }
 }
@@ -545,11 +580,45 @@ function renderActiveOverlay() {
   }
 }
 
-function renderPortfolioView(sectorId) {
-  const container = $('#projContent');
+function buildPortfolioCardsHTML(filtered) {
+  return filtered
+    .map((p, idx) => {
+      const pSec = SECTORS.find((s) => s.id === p.sector);
+      return `
+        <article class="p-card" style="--ci:${idx}" data-pid="${p.id}" tabindex="0">
+          <div class="p-card-img">
+            <img src="${p.cover}" alt="${p.title}" loading="lazy" />
+            <span class="p-card-badge">${tr(pSec.short)}</span>
+          </div>
+          <div class="p-card-body">
+            <div class="p-card-top">
+              <h3 class="p-card-title">${p.title}</h3>
+              <span class="p-card-num">${p.num}</span>
+            </div>
+            <p class="p-card-sub">${tr(p.market)} · ${p.year}</p>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
+}
+
+function bindPortfolioCards(container) {
+  $$('.p-card', container).forEach((card) => {
+    const open = () => openProjectOverlay(card.dataset.pid, true);
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+  });
+}
+
+function getPortfolioMeta(sectorId) {
   const secObj = SECTORS.find((s) => s.id === sectorId);
   const filtered = sectorId === 'all' ? PROJECTS : PROJECTS.filter((p) => p.sector === sectorId);
-
   const heroBg = secObj ? secObj.cover : './assets/work/branding-1.jpg';
   const heroNum = secObj ? secObj.num : '03';
   const heroTitle = secObj ? tr(secObj.title) : lang === 'ar' ? 'معرض الأعمال' : 'PORTFOLIO';
@@ -558,9 +627,59 @@ function renderPortfolioView(sectorId) {
     : lang === 'ar'
       ? 'استكشف جميع مشاريع عبدالسلام ستوديو مقسّمة حسب قطاعات البراندنج، السوشيال ميديا، وتصميم اللوجوهات.'
       : 'Explore Abdulsalam Studio’s complete archive across Branding, Social Media Campaigns, and Logo Design.';
-
   const nextSecIdx = secObj ? (SECTORS.findIndex((s) => s.id === sectorId) + 1) % SECTORS.length : 0;
   const nextSec = SECTORS[nextSecIdx];
+  return { secObj, filtered, heroBg, heroNum, heroTitle, heroDesc, nextSec };
+}
+
+function updatePortfolioSectorInPlace(sectorId) {
+  const container = $('#projContent');
+  const grid = $('.cat-grid', container);
+  if (!grid) {
+    renderPortfolioView(sectorId);
+    return;
+  }
+
+  const { secObj, filtered, heroBg, heroNum, heroTitle, heroDesc, nextSec } = getPortfolioMeta(sectorId);
+
+  // Update active tab pills immediately
+  $$('.sec-tab', container).forEach((tab) => {
+    tab.classList.toggle('on', tab.dataset.tab === sectorId);
+  });
+
+  // Update header/hero copy in place without touching scrollTop
+  const idxEl = $('.pj-idx', container);
+  if (idxEl) idxEl.textContent = secObj ? `${secObj.num} / 0${SECTORS.length}` : `${PROJECTS.length} ${t('projectsWord')}`;
+  const bgEl = $('.cat-bg', container);
+  if (bgEl) bgEl.style.backgroundImage = `url('${heroBg}')`;
+  const numEl = $('.cat-num', container);
+  if (numEl) numEl.textContent = heroNum;
+  const countLbl = $('.cat-top .lbl', container);
+  if (countLbl) countLbl.textContent = `(${filtered.length} ${filtered.length === 1 ? t('projectWord') : t('projectsWord')})`;
+  const titleEl = $('.cat-title', container);
+  if (titleEl) titleEl.textContent = heroTitle;
+  const descEl = $('.cat-desc', container);
+  if (descEl) descEl.textContent = heroDesc;
+  const nextBtn = $('#pjNextSector', container);
+  if (nextBtn) {
+    nextBtn.dataset.sec = nextSec.id;
+    const nameEl = $('.pj-nav-name', nextBtn);
+    if (nameEl) nameEl.innerHTML = `${tr(nextSec.title)} <span class="arr">→</span>`;
+  }
+
+  // Smoothly cross-fade & spring-in ONLY the cards grid while staying at exact scroll position!
+  grid.classList.add('filtering');
+  clearTimeout(overlaySwapTimer);
+  overlaySwapTimer = setTimeout(() => {
+    grid.innerHTML = buildPortfolioCardsHTML(filtered);
+    bindPortfolioCards(grid);
+    requestAnimationFrame(() => grid.classList.remove('filtering'));
+  }, 160);
+}
+
+function renderPortfolioView(sectorId) {
+  const container = $('#projContent');
+  const { secObj, filtered, heroBg, heroNum, heroTitle, heroDesc, nextSec } = getPortfolioMeta(sectorId);
 
   container.innerHTML = `
     <div class="pj-bar">
@@ -599,26 +718,7 @@ function renderPortfolioView(sectorId) {
     </div>
 
     <div class="cat-grid">
-      ${filtered
-        .map((p, idx) => {
-          const pSec = SECTORS.find((s) => s.id === p.sector);
-          return `
-            <article class="p-card" style="--ci:${idx}" data-pid="${p.id}" tabindex="0">
-              <div class="p-card-img">
-                <img src="${p.cover}" alt="${p.title}" loading="lazy" />
-                <span class="p-card-badge">${tr(pSec.short)}</span>
-              </div>
-              <div class="p-card-body">
-                <div class="p-card-top">
-                  <h3 class="p-card-title">${p.title}</h3>
-                  <span class="p-card-num">${p.num}</span>
-                </div>
-                <p class="p-card-sub">${tr(p.market)} · ${p.year}</p>
-              </div>
-            </article>
-          `;
-        })
-        .join('')}
+      ${buildPortfolioCardsHTML(filtered)}
     </div>
 
     ${renderShareBarHTML(heroTitle)}
@@ -635,23 +735,14 @@ function renderPortfolioView(sectorId) {
 
   $$('.sec-tab', container).forEach((btn) => {
     btn.addEventListener('click', () => {
-      openPortfolioOverlay(btn.dataset.tab, true);
+      openPortfolioOverlay(btn.dataset.tab, true, true);
     });
   });
 
-  $$('.p-card', container).forEach((card) => {
-    const open = () => openProjectOverlay(card.dataset.pid, true);
-    card.addEventListener('click', open);
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        open();
-      }
-    });
-  });
+  bindPortfolioCards(container);
 
   $('#pjNextSector', container).addEventListener('click', (e) => {
-    openPortfolioOverlay(e.currentTarget.dataset.sec, true);
+    openPortfolioOverlay(e.currentTarget.dataset.sec, true, false);
   });
 
   bindShareBar(container, heroTitle);
@@ -1294,10 +1385,12 @@ function runDiamondLanguageTransition(evt) {
 function handleHashRoute() {
   const h = location.hash;
   if (h === '#portfolio') {
-    openPortfolioOverlay('all', false);
+    openPortfolioOverlay('all', false, activeOverlay?.type === 'portfolio');
   } else if (h.startsWith('#c-')) {
     const sec = h.slice(3);
-    if (SECTORS.some((s) => s.id === sec)) openPortfolioOverlay(sec, false);
+    if (SECTORS.some((s) => s.id === sec)) {
+      openPortfolioOverlay(sec, false, activeOverlay?.type === 'portfolio');
+    }
   } else if (h.startsWith('#p-')) {
     const pid = h.slice(3);
     if (PROJECTS.some((p) => p.id === pid)) openProjectOverlay(pid, false);

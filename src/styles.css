@@ -1911,14 +1911,42 @@ html[dir='rtl'] .c-title {
   overscroll-behavior: contain;
   opacity: 0;
   visibility: hidden;
-  transform: translate3d(0, 28px, 0);
-  transition: opacity 0.45s var(--ease), transform 0.55s var(--ease), visibility 0.45s;
+  pointer-events: none;
+  transform: translate3d(0, 52px, 0) scale(0.985);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.55s var(--ease),
+    visibility 0s linear 0.48s;
+  will-change: transform, opacity;
 }
 
 .proj.open {
   opacity: 1;
   visibility: visible;
-  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.55s var(--ease),
+    visibility 0s linear 0s;
+}
+
+.proj-inner {
+  transition: opacity 0.22s var(--ease), transform 0.28s var(--ease);
+}
+
+.proj-inner.switching {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+.cat-grid {
+  transition: opacity 0.2s var(--ease), transform 0.24s var(--ease);
+}
+
+.cat-grid.filtering {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
 }
 
 .pj-bar {
@@ -2609,20 +2637,24 @@ html[dir='rtl'] .cat-title {
   color: #ffffff;
 }
 
-/* Subtle page micro-fracture & magnetic rebuild settle synchronized with shards */
-#main,
-#proj {
-  transition: transform 0.38s var(--ease), filter 0.32s ease;
+/* Subtle page depth zoom when modal opens + micro-fracture sync with language diamond shards */
+#main {
+  transition: transform 0.5s var(--ease), filter 0.35s ease, opacity 0.45s var(--ease);
+}
+
+body.modal-open #main {
+  transform: scale(0.975);
+  opacity: 0.68;
 }
 
 body.lang-shattering #main,
-body.lang-shattering #proj.open {
+body.lang-shattering #proj.open .proj-inner {
   transform: scale(0.978);
   filter: blur(2px) brightness(0.75);
 }
 
 body.lang-rebuilding #main,
-body.lang-rebuilding #proj.open {
+body.lang-rebuilding #proj.open .proj-inner {
   transform: scale(1);
   filter: none;
 }
