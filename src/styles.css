@@ -225,6 +225,7 @@ html[dir='rtl'] .h-arr {
   font-size: 13px;
   pointer-events: none;
   opacity: 0;
+  transform: translateZ(0);
   transition: opacity 0.8s var(--ease) 0.45s;
 }
 
@@ -330,7 +331,7 @@ body.loaded .hd {
    ============================================================================ */
 .hz {
   position: relative;
-  height: 225vh;
+  height: 185vh;
 }
 
 .hz-pin {
@@ -364,7 +365,7 @@ body.loaded .hd {
   background: var(--bg);
 }
 
-/* Ambient Blue × Green Swirling Glow behind Hero */
+/* Ambient Blue × Green Swirling Glow behind Hero (Pure zero-blur radial gradients for 120fps GPU perf) */
 .hero-aura {
   position: absolute;
   inset: 0;
@@ -376,38 +377,23 @@ body.loaded .hd {
 .aura-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(110px);
-  opacity: 0.42;
-  will-change: transform;
+  pointer-events: none;
 }
 
 .aura-blue {
-  width: clamp(320px, 46vw, 680px);
-  height: clamp(320px, 46vw, 680px);
-  background: radial-gradient(circle, var(--blue) 0%, transparent 72%);
-  top: -12%;
-  inset-inline-end: 2%;
-  animation: driftBlue 14s ease-in-out infinite alternate;
+  width: clamp(460px, 64vw, 960px);
+  height: clamp(460px, 64vw, 960px);
+  background: radial-gradient(circle, rgba(10, 75, 255, 0.34) 0%, rgba(10, 75, 255, 0.14) 36%, transparent 70%);
+  top: -18%;
+  inset-inline-end: -6%;
 }
 
 .aura-green {
-  width: clamp(260px, 36vw, 520px);
-  height: clamp(260px, 36vw, 520px);
-  background: radial-gradient(circle, var(--green) 0%, transparent 70%);
-  top: 16%;
-  inset-inline-end: 18%;
-  opacity: 0.24;
-  animation: driftGreen 12s ease-in-out infinite alternate;
-}
-
-@keyframes driftBlue {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-40px, 30px, 0) scale(1.1); }
-}
-
-@keyframes driftGreen {
-  from { transform: translate3d(0, 0, 0) scale(0.95); }
-  to { transform: translate3d(35px, -25px, 0) scale(1.12); }
+  width: clamp(380px, 50vw, 760px);
+  height: clamp(380px, 50vw, 760px);
+  background: radial-gradient(circle, rgba(30, 242, 58, 0.19) 0%, rgba(30, 242, 58, 0.06) 40%, transparent 70%);
+  top: 12%;
+  inset-inline-end: 10%;
 }
 
 .h-top {
@@ -567,7 +553,6 @@ body.loaded .h-char-wrap {
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  filter: drop-shadow(0 20px 44px rgba(0, 0, 0, 0.58));
   transition: transform 0.35s var(--ease);
 }
 
@@ -588,14 +573,13 @@ body.loaded .h-char-wrap {
 
 .char-glow {
   position: absolute;
-  width: 155%;
-  height: 66%;
-  top: 10%;
+  width: 210%;
+  height: 92%;
+  top: 2%;
   left: 50%;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(10, 75, 255, 0.46) 0%, rgba(30, 242, 58, 0.24) 52%, transparent 74%);
-  filter: blur(28px);
+  background: radial-gradient(circle, rgba(10, 75, 255, 0.36) 0%, rgba(30, 242, 58, 0.16) 38%, transparent 68%);
   z-index: 0;
   pointer-events: none;
 }
@@ -907,11 +891,12 @@ html[dir='rtl'] .acc-title {
   border-color: rgba(30, 242, 58, 0.48);
 }
 
-/* Zero-Squish Centered Dual-Image Curtain */
+/* Zero-Squish Centered Image Curtain (GPU-lightweight — zero live blur filter) */
 .acc-img {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(10, 75, 255, 0.22), #0b0f18 75%);
 }
 
 .acc-img img {
@@ -924,23 +909,20 @@ html[dir='rtl'] .acc-title {
   margin-left: calc(var(--accW, 820px) / -2);
   object-fit: cover;
   pointer-events: none;
-  transition: opacity 0.55s var(--ease), transform 0.8s var(--ease), filter 0.55s var(--ease);
+  transition: opacity 0.5s var(--ease), transform 0.7s var(--ease);
 }
 
 .acc-img .b {
-  filter: blur(28px) saturate(1.4) brightness(0.45);
-  transform: scale(1.12);
+  display: none;
 }
 
 .acc-img .c {
-  opacity: 0.35;
-  filter: grayscale(0.75) brightness(0.6);
-  transform: scale(1.06);
+  opacity: 0.34;
+  transform: scale(1.05);
 }
 
 .acc-it.on .acc-img .c {
-  opacity: 0.94;
-  filter: grayscale(0) brightness(0.86);
+  opacity: 0.92;
   transform: scale(1);
 }
 
@@ -1076,8 +1058,7 @@ html[dir='rtl'] .acc-name {
   padding: 5px 12px;
   border-radius: 99px;
   border: 1px solid rgba(242, 245, 247, 0.26);
-  background: rgba(7, 9, 13, 0.52);
-  backdrop-filter: blur(8px);
+  background: rgba(7, 9, 13, 0.72);
   font-size: 12px;
   color: var(--fg);
 }
@@ -1258,8 +1239,7 @@ html[dir='rtl'] .p-name {
   padding: 7px 14px;
   border-radius: 99px;
   border: 1px solid var(--line);
-  background: rgba(7, 9, 13, 0.62);
-  backdrop-filter: blur(8px);
+  background: rgba(7, 9, 13, 0.76);
   font-size: 12.5px;
   color: var(--fg);
 }
@@ -1560,17 +1540,18 @@ html[dir='rtl'] .statement {
   overflow: hidden;
 }
 
-/* Ambient Blue × Green Contact Glow */
+/* Ambient Blue × Green Contact Glow (Pure zero-blur radial gradient) */
 .c-glow {
   position: absolute;
-  top: 22%;
+  top: 8%;
   left: 50%;
   transform: translateX(-50%);
-  width: min(860px, 95vw);
-  height: 460px;
+  width: min(1040px, 100vw);
+  height: 580px;
   border-radius: 50%;
-  background: radial-gradient(circle at 36% 50%, rgba(10, 75, 255, 0.32) 0%, rgba(30, 242, 58, 0.18) 46%, transparent 72%);
-  filter: blur(85px);
+  background:
+    radial-gradient(ellipse at 38% 50%, rgba(10, 75, 255, 0.28) 0%, rgba(10, 75, 255, 0.08) 42%, transparent 72%),
+    radial-gradient(ellipse at 64% 48%, rgba(30, 242, 58, 0.16) 0%, transparent 64%);
   pointer-events: none;
   z-index: 0;
 }

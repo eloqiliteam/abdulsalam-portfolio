@@ -109,14 +109,14 @@ function triggerCharWaveBurst() {
 }
 
 // ============================================================================
-// 2. LENIS SMOOTH SCROLL + PINNED HORIZONTAL SCROLL + PROGRESS + PARALLAX
+// 2. LENIS SMOOTH SCROLL + ZERO-THRASH CACHED METRICS + PINNED HORIZONTAL SCROLL
 // ============================================================================
 function initScrollEngine() {
   lenis = new Lenis({
-    duration: 1.15,
-    easing: (x) => Math.min(1, 1.001 - Math.pow(2, -10 * x)),
+    lerp: 0.16,
     smoothWheel: true,
-    wheelMultiplier: 0.95
+    wheelMultiplier: 1.18,
+    syncTouch: false
   });
   if (document.body.classList.contains('intro-active')) lenis.stop();
 
@@ -125,54 +125,90 @@ function initScrollEngine() {
   const progVal = $('#progVal');
   const accEl = $('#acc');
   const portraitImg = $('#portraitImg');
+  const portraitSec = portraitImg ? portraitImg.closest('.portrait') : null;
   const contactEl = $('#contact');
   const waFab = $('#waFab');
 
   let accRevealed = false;
+  let lastPct = -1;
+  let lastHzProgress = -1;
+  let lastWaHide = null;
+
+  // Cached layout geometry so updateScroll() does ZERO DOM reads per frame
+  const metrics = {
+    winW: window.innerWidth,
+    winH: window.innerHeight,
+    docH: 1,
+    hzTop: 0,
+    hzSpan: 1,
+    portraitTop: 0,
+    portraitH: 1,
+    contactTop: 99999
+  };
+
+  const measureMetrics = () => {
+    metrics.winW = window.innerWidth;
+    metrics.winH = window.innerHeight;
+    metrics.docH = Math.max(1, document.documentElement.scrollHeight - metrics.winH);
+    if (hz) {
+      metrics.hzTop = hz.offsetTop;
+      metrics.hzSpan = Math.max(1, hz.offsetHeight - metrics.winH);
+    }
+    if (portraitSec) {
+      metrics.portraitTop = portraitSec.offsetTop;
+      metrics.portraitH = Math.max(1, portraitSec.offsetHeight);
+    }
+    if (contactEl) {
+      metrics.contactTop = contactEl.offsetTop;
+    }
+    lastHzProgress = -1;
+  };
 
   const updateScroll = (scrollY) => {
-    const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const pct = Math.max(0, Math.min(100, Math.round((scrollY / docH) * 100)));
-    if (progVal) progVal.textContent = String(pct);
+    const pct = Math.max(0, Math.min(100, Math.round((scrollY / metrics.docH) * 100)));
+    if (progVal && pct !== lastPct) {
+      lastPct = pct;
+      progVal.textContent = String(pct);
+    }
 
     // Pinned Horizontal Scroll Track on Desktop (> 960px)
-    if (hz && hzTrack && window.innerWidth > 960) {
-      const rect = hz.getBoundingClientRect();
-      const total = Math.max(1, hz.offsetHeight - window.innerHeight);
-      const progress = Math.max(0, Math.min(1, -rect.top / total));
-      const dirSign = document.documentElement.dir === 'rtl' ? 1 : -1;
-      hzTrack.style.transform = `translate3d(${dirSign * progress * 100}vw, 0, 0)`;
+    if (hzTrack && metrics.winW > 960) {
+      const progress = Math.max(0, Math.min(1, (scrollY - metrics.hzTop) / metrics.hzSpan));
+      if (Math.abs(progress - lastHzProgress) > 0.0002) {
+        lastHzProgress = progress;
+        const dirSign = document.documentElement.dir === 'rtl' ? 1 : -1;
+        hzTrack.style.transform = `translate3d(${(dirSign * progress * 100).toFixed(3)}vw, 0, 0)`;
+      }
 
-      if (progress > 0.35 && !accRevealed && accEl) {
+      if (progress > 0.28 && !accRevealed && accEl) {
         accRevealed = true;
         accEl.classList.add('in');
       }
     } else if (accEl && !accRevealed) {
-      const r = accEl.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.88) {
+      if (scrollY + metrics.winH * 0.88 > metrics.hzTop + metrics.winH * 0.5) {
         accRevealed = true;
         accEl.classList.add('in');
       }
     }
 
-    // Chiaroscuro Portrait Parallax
-    if (portraitImg) {
-      const sec = portraitImg.closest('.portrait');
-      if (sec) {
-        const r = sec.getBoundingClientRect();
-        if (r.top < window.innerHeight && r.bottom > 0) {
-          const ratio = (window.innerHeight - r.top) / (window.innerHeight + r.height);
-          const shift = (ratio - 0.5) * -64;
-          portraitImg.style.transform = `translate3d(0, ${shift}px, 0)`;
-        }
+    // Chiaroscuro Portrait Parallax (only updates while visible in viewport)
+    if (portraitImg && portraitSec) {
+      const top = metrics.portraitTop - scrollY;
+      if (top < metrics.winH && top + metrics.portraitH > 0) {
+        const ratio = (metrics.winH - top) / (metrics.winH + metrics.portraitH);
+        const shift = (ratio - 0.5) * -56;
+        portraitImg.style.transform = `translate3d(0, ${shift.toFixed(1)}px, 0)`;
       }
     }
 
     // Smart Auto-Hide WhatsApp FAB at Contact or Modal
     if (waFab && contactEl) {
-      const cr = contactEl.getBoundingClientRect();
-      const nearContact = cr.top < window.innerHeight * 0.72;
-      waFab.classList.toggle('hide', nearContact || Boolean(activeOverlay));
+      const nearContact = metrics.contactTop - scrollY < metrics.winH * 0.72;
+      const shouldHide = nearContact || Boolean(activeOverlay);
+      if (shouldHide !== lastWaHide) {
+        lastWaHide = shouldHide;
+        waFab.classList.toggle('hide', shouldHide);
+      }
     }
   };
 
@@ -184,37 +220,48 @@ function initScrollEngine() {
   }
   requestAnimationFrame(raf);
 
+  let resizeTimer = null;
   window.addEventListener('resize', () => {
-    computeAccordionWidth();
-    updateScroll(window.scrollY);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      computeAccordionWidth();
+      measureMetrics();
+      updateScroll(lenis ? lenis.scroll : window.scrollY);
+    }, 100);
   });
 
-  // Smooth anchor scrolling (including horizontal jump to #works!)
+  window.addEventListener('load', () => {
+    measureMetrics();
+    updateScroll(lenis ? lenis.scroll : window.scrollY);
+  });
+
+  // Smooth anchor scrolling (including crisp horizontal jump to #works!)
   $$('a[href^="#"]').forEach((link) => {
     link.addEventListener('click', (e) => {
       const href = link.getAttribute('href');
       if (!href || href === '#') return;
-      if (href === '#works' && window.innerWidth > 960 && hz) {
+      if (href === '#works' && metrics.winW > 960 && hz) {
         e.preventDefault();
         closeOverlay(false);
-        const targetY = hz.offsetTop + (hz.offsetHeight - window.innerHeight);
-        lenis.scrollTo(targetY, { duration: 1.25 });
+        lenis.scrollTo(metrics.hzTop + metrics.hzSpan, { duration: 0.9 });
         return;
       }
       const target = $(href);
       if (target) {
         e.preventDefault();
         closeOverlay(false);
-        lenis.scrollTo(target, { duration: 1.15 });
+        lenis.scrollTo(target, { duration: 0.85 });
       }
     });
   });
 
   syncScrollPosition = () => {
+    measureMetrics();
     const y = lenis ? lenis.scroll : window.scrollY;
     updateScroll(y);
   };
 
+  measureMetrics();
   updateScroll(0);
 }
 
